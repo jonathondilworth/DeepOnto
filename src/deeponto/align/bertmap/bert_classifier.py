@@ -102,7 +102,7 @@ class BERTSynonymClassifier:
                 epoch_steps = epoch_steps // torch.cuda.device_count()  # to deal with multi-gpus case
             # keep logging steps consisitent even for small batch size
             # report logging on every 0.02 epoch
-            logging_steps = int(epoch_steps * 0.02)
+            logging_steps = int(epoch_steps * 0.02) if int(epoch_steps * 0.02) > 0 else 5
             # eval on every 0.2 epoch
             eval_steps = 10 * logging_steps
             # generate the training arguments
