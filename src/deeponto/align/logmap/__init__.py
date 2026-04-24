@@ -18,10 +18,24 @@ import os
 def run_logmap_repair(
     src_onto_path: str, tgt_onto_path: str, mapping_file_path: str, output_path: str, max_jvm_memory: str = "10g"
 ):
-    """Run the repair module of LogMap with `java -jar`."""
+    """
+    Run the repair module of LogMap with `java -jar`.
+    The LogMap JAR location can be overridden by setting
+    the `DEEPONTO_LOGMAP_JAR` environment variable to an
+    absolute path pointing to an alternative JAR. If the
+    environment variable is unset, then LogMap v4.0 which
+    is bundled with DeepOnto is used.
+    """
+    # default to the bundled LogMap JAR
+    logmap_jar = os.path.join(os.path.dirname(__file__), "logmap-matcher-4.0.jar")
 
-    # find logmap directory
-    logmap_path = os.path.dirname(__file__)
+    # LogMap JAR environment override takes precedence
+    override_logmap_jar_path = os.environ.get("DEEPONTO_LOGMAP_JAR")
+    if override_logmap_jar_path:
+        if not os.path.isfile(override_logmap_jar_path):
+            raise FileNotFoundError(f"DEEPONTO_LOGMAP_JAR is set to {override_logmap_jar_path!r} but no file exists at that path.")
+        # else:
+        logmap_jar = override_logmap_jar_path
 
     # obtain absolute paths
     src_onto_path = os.path.abspath(src_onto_path)
@@ -30,9 +44,9 @@ def run_logmap_repair(
     output_path = os.path.abspath(output_path)
 
     # run jar command
-    print(f"Run the repair module of LogMap from {logmap_path}.")
+    print(f"Run the repair module of LogMap from {logmap_jar}.")
     repair_command = (
-        f"java -Xms500m -Xmx{max_jvm_memory} -DentityExpansionLimit=100000000 -jar {logmap_path}/logmap-matcher-4.0.jar DEBUGGER "
+        f"java -Xms500m -Xmx{max_jvm_memory} -DentityExpansionLimit=100000000 -jar {logmap_jar} DEBUGGER "
         + f"file:{src_onto_path} file:{tgt_onto_path} TXT {mapping_file_path}"
         + f" {output_path} false false"
     )
