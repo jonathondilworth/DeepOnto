@@ -35,7 +35,7 @@ from openprompt.plms import load_plm_from_config
 from openprompt import PromptDataLoader
 from openprompt.prompt_base import Template
 from openprompt.plms.utils import TokenizerWrapper
-from transformers.tokenization_utils import PreTrainedTokenizer
+from transformers import PreTrainedTokenizer
 from yacs.config import CfgNode
 
 from .data_processor import OntoLAMADataProcessor
