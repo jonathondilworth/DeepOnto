@@ -13,6 +13,7 @@
 # limitations under the License.
 from deeponto.utils import run_jar
 import os
+import shutil
 
 
 def run_logmap_repair(
@@ -43,12 +44,21 @@ def run_logmap_repair(
     mapping_file_path = os.path.abspath(mapping_file_path)
     output_path = os.path.abspath(output_path)
 
+    # ensure that LogMap parameters are discoverable
+    bundled_params_path = os.path.join(os.path.dirname(__file__), "parameters.txt")
+    if not os.path.isfile(bundled_params_path):
+        raise FileNotFoundError(f"Bundled LogMap parameters.txt not found at {bundled_params_path!r}.")
+    # else:
+    os.makedirs(output_path, exist_ok=True)
+    shutil.copy(bundled_params_path, os.path.join(output_path, "parameters.txt"))
+
+
     # run jar command
     print(f"Run the repair module of LogMap from {logmap_jar}.")
     repair_command = (
-        f"java -Xms500m -Xmx{max_jvm_memory} -DentityExpansionLimit=100000000 -jar {logmap_jar} DEBUGGER "
+        f"java -Xms500m -Xmx{max_jvm_memory} --add-opens java.base/java.lang=ALL-UNNAMED -DentityExpansionLimit=100000000 -jar {logmap_jar} DEBUGGER "
         + f"file:{src_onto_path} file:{tgt_onto_path} TXT {mapping_file_path}"
         + f" {output_path} false false"
     )
     print(f"The jar command is:\n{repair_command}.")
-    run_jar(repair_command)
+    run_jar(repair_command, cwd=output_path)

@@ -312,10 +312,17 @@ class MappingRefiner:
         with open(os.path.join(self.output_path, "match", "repaired_mappings.tsv"), "w+") as f:
             f.write("SrcEntity\tTgtEntity\tScore\n")
             for line in lines:
-                # LogMap produces both 4 and 3 column mappings across entity types (handle both)
+                # LogMap writes FlatTSVAlignmentFormat with 5 columns:
+                #   iri1 \t iri2 \t rel \t roundedConfidence \t typeStr
+                # where rel \in { '=', '<', '>' } and typeStr \in
+                #   { "CLS", "DPROP", "OPROP", "INST" }
+                if not line.strip():
+                    continue
                 parts = line.rstrip("\n").split("\t")
-                src_ent_iri, tgt_ent_iri, score = parts[0], parts[1], parts[-1]
-                f.write(f"{src_ent_iri}\t{tgt_ent_iri}\t{score}")
+                if len(parts) != 5:
+                    raise ValueError(f"Expected 5-col LogMap repair TSV; got {len(parts)} cols in line {line!r}")
+                src_ent_iri, tgt_ent_iri, score = parts[0], parts[1], parts[3]
+                f.write(f"{src_ent_iri}\t{tgt_ent_iri}\t{score}\n")
                 repair_progress_bar.update()
 
         self.logger.info("Mapping repair finished.")

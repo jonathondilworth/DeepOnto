@@ -126,10 +126,10 @@ def read_oaei_mappings(rdf_file: str):
     return ref_mappings, ignored_mappings
 
 
-def run_jar(jar_command: str, timeout=3600):
+def run_jar(jar_command: str, timeout=3600, cwd=None):
     """Run jar command using subprocess."""
     print(f"Run jar command with timeout: {timeout}s.")
-    proc = subprocess.Popen(jar_command.split(" "))
+    proc = subprocess.Popen(jar_command.split(" "), cwd=cwd)
     try:
         _, _ = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
