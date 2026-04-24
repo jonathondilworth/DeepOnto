@@ -78,7 +78,7 @@ class BERTSubsumptionClassifierTrainer:
             train_dataset=self.tra,
             eval_dataset=self.val,
             compute_metrics=self.compute_metrics,
-            tokenizer=self.tokenizer,
+            processing_class=self.tokenizer,
         )
         if self.early_stop:
             self.trainer.add_callback(EarlyStoppingCallback(early_stopping_patience=self.early_stop_patience))

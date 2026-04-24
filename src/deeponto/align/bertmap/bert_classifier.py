@@ -130,7 +130,7 @@ class BERTSynonymClassifier:
                 train_dataset=self.training_data,
                 eval_dataset=self.validation_data,
                 compute_metrics=self.compute_metrics,
-                tokenizer=self.tokenizer._tokenizer,
+                processing_class=self.tokenizer._tokenizer,
             )
 
     def train(self, resume_from_checkpoint: Optional[Union[bool, str]] = None):
