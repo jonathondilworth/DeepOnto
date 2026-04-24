@@ -149,7 +149,7 @@ class BERTSubsIntraPipeline:
             logging_steps=logging_steps,
             logging_dir=f"{config.fine_tune.output_dir}/tb",
             eval_steps=eval_steps,
-            evaluation_strategy="steps",
+            eval_strategy="steps",
             do_train=True,
             do_eval=True,
             save_steps=eval_steps,
