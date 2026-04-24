@@ -312,7 +312,9 @@ class MappingRefiner:
         with open(os.path.join(self.output_path, "match", "repaired_mappings.tsv"), "w+") as f:
             f.write("SrcEntity\tTgtEntity\tScore\n")
             for line in lines:
-                src_ent_iri, tgt_ent_iri, score = line.split("\t")
+                # LogMap produces both 4 and 3 column mappings across entity types (handle both)
+                parts = line.rstrip("\n").split("\t")
+                src_ent_iri, tgt_ent_iri, score = parts[0], parts[1], parts[-1]
                 f.write(f"{src_ent_iri}\t{tgt_ent_iri}\t{score}")
                 repair_progress_bar.update()
 
